@@ -111,7 +111,8 @@
                       '[data-nav], [role="tab"], [role="navigation"]')) return
       // Refresh / reload / open / view / show / details / search / clear / filter
       // buttons are read-only operations that the user MUST be able to use.
-      var label = (el.textContent || '').trim().toLowerCase()
+      // theme.js may have removed an emoji from the text; judge the original label
+      var label = ((el.dataset && el.dataset.thLabel) || el.textContent || '').trim().toLowerCase()
       var attrs = (el.id + ' ' + (el.className || '') + ' ' + (el.getAttribute('onclick')||'')).toLowerCase()
       if (/^(refresh|reload|open|view|show|details?|search|filter|clear|reset|expand|collapse|next|prev|previous|back|cancel|close)/.test(label)) return
       if (/refresh|reload|open|view|show|details?|filter|clear|expand|collapse|cancel|close|navigate|page-/.test(attrs)) return
