@@ -314,8 +314,8 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans
 @media(max-width:760px){.ov-top,.ov-two{grid-template-columns:1fr}.ov-top>div{border:0;padding:8px 22px}.ov-v{font-size:26px}.ov-bar{margin:0 22px 18px}.ov-h{padding-left:16px;padding-right:16px}.ov-r,.ov-ld.tot{padding-left:16px;padding-right:16px;gap:10px}.ov-r .m{min-width:62px}}
 .ov-top>.go,.ov-r.go,.ov-info .go{cursor:pointer}.ov-r.go:hover{background:#f5f7fa}.ov-top>.go:hover .ov-v,.ov-info .go:hover{color:var(--th-blue)}.go:focus-visible{outline:2px solid var(--th-blue);outline-offset:-2px}
 </style>
-<link rel="stylesheet" href="theme.css?v=1">
-<script src="theme.js?v=1"></script>
+<link rel="stylesheet" href="theme.css?v=2">
+<script src="theme.js?v=2"></script>
 </head>
 <body>
 <div class="app">
@@ -579,11 +579,13 @@ const S = { inv:[], subs:[], cred:[], resub:{}, me:null, scope:'all', sortState:
 window.S = S
 
 // ── single source of truth for the app version (shown in the header + sidebar) ──
-const APP_VERSION='v5.64'
+const APP_VERSION='v5.65'
 ;(()=>{const vc=document.getElementById('verChip');if(vc){vc.textContent=APP_VERSION;vc.style.cursor='pointer';vc.title='What changed — click for the changelog';vc.addEventListener('click',()=>window.openChangelog&&window.openChangelog())}
   const vf=document.getElementById('verFoot');if(vf)vf.textContent='© IanTradingSAL · '+APP_VERSION})()
 // ── change history (newest first). type: 'fix' | 'feat' ──
 const CHANGELOG=[
+  {v:'v5.65',date:'2026-12-23',items:[
+    {t:'feat',d:'"View previous design" button on the BMW / MINI pages, to compare the old and new look. It changes only the browser you press it in, and the numbers are the same in both.'}]},
   {v:'v5.64',date:'2026-12-23',items:[
     {t:'fix',d:'Needs Attention counted every claim BMW ever marked Error or Warning (457). It now counts only open ones: warnings BMW paid, claims already dealt with or acknowledged, and extra claims on a repair counted under its main claim are left out. The menu badge and the list use the same rule.'},
     {t:'feat',d:'New dashboard top: three totals, a "To act on" list, and a statement showing where the Not Credited amount is, line by line. Credits whose incadea invoice is not loaded have their own line instead of counting as paid above invoice.'},
@@ -2079,7 +2081,29 @@ function rDash(){
   if(pw.length)notes.push(`<span class="${m('paid_warnings')}"><b>${f0(pw.length)}</b> warnings were paid by BMW, no action needed (${f0(pwAck)} acknowledged).</span>`)
   if(dupN)notes.push(`<span class="${m('duplicates')}"><b>${f0(dupN)}</b> duplicate claim${dupN>1?'s are':' is'} left out of the totals.</span>`)
   if(orph.length)notes.push(`<span class="${m('no_submission')}"><b>${f0(orph.length)}</b> credited claims (${eur(_sum(orph,'accepted'))}) have no submission file loaded.</span>`)
-  document.getElementById('K_dash').innerHTML=`
+  // previous design (switch in theme.js): old layout, same corrected figures
+  const oldCard=(k,col,l,v,sub)=>`<div class="kpi drill" onclick="openMetric('${k}')"><div class="kpi-accent" style="background:var(--${col})"></div><div class="kl">${l}</div><div class="kv ${col}">${f0(v)}</div><div class="ks">${sub}</div></div>`
+  if(window.BMW_OLD_DESIGN)document.getElementById('K_dash').innerHTML=`<div class="card" style="padding:16px 20px"><div class="flow" style="margin:0">
+    <div class="flow-step drill" onclick="openMetric('invoiced')"><div class="fl-t">🧾 Invoiced (incadea)</div><div class="fl-v">€${f0(invoiced)}</div><div class="fl-s">${f0(claims.length)} claims billed</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step drill" onclick="openMetric('submitted')"><div class="fl-t">📨 Submitted to BMW</div><div class="fl-v">${f0(claims.length)}</div><div class="fl-s">${f0(answered)} answered · ${f0(pending)} pending</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step drill" onclick="openMetric('credited')"><div class="fl-t">📑 Credited by BMW</div><div class="fl-v" style="color:var(--mint-d)">€${f0(accepted)}</div><div class="fl-s">${pct(accepted,invoiced).toFixed(1)}% of invoiced</div></div>
+    <div class="flow-arrow">=</div>
+    <div class="flow-step drill" onclick="openMetric('not_credited')" style="background:#fff1f2"><div class="fl-t">Δ Not Credited</div><div class="fl-v" style="color:var(--rose-d)">€${f0(invoiced-accepted)}</div><div class="fl-s">invoiced − credited</div></div></div></div><div class="kpis">
+    <div class="kpi drill" onclick="openMetric('total_claims')"><div class="kpi-accent" style="background:var(--bmw)"></div><div class="kl">📋 Total Claims</div><div class="kv bmw">${f0(claims.length)}</div><div class="ks">${f0(new Set(claims.map(c=>c.vin).filter(Boolean)).size)} unique VINs</div></div>
+    <div class="kpi drill" onclick="openMetric('credited')"><div class="kpi-accent" style="background:var(--mint)"></div><div class="kl">💰 Credited (€)</div><div class="kv mint">${f0(accepted)}</div><div class="ks">of €${fk(invoiced)} invoiced</div></div>
+    <div class="kpi drill" onclick="openMetric('credited_rate')"><div class="kpi-accent" style="background:var(--sky)"></div><div class="kl">🎯 Credited Rate</div><div class="kv sky">${pct(accepted,invoiced).toFixed(1)}%</div><div class="ks">€${fk(invoiced-accepted)} gap</div></div>
+    <div class="kpi drill" onclick="openMetric('pending')"><div class="kpi-accent" style="background:var(--sun)"></div><div class="kl">⏳ Pending Answer</div><div class="kv sun">${f0(pending)}</div><div class="ks">submitted, awaiting BMW</div></div>
+    <div class="kpi drill" onclick="openMetric('attention')"><div class="kpi-accent" style="background:var(--rose)"></div><div class="kl">⚠️ Needs Attention</div><div class="kv rose">${f0(att.length)}</div><div class="ks">${f0(att.filter(c=>effKey(c)==='Error').length)} errors · ${f0(att.filter(c=>effKey(c)==='Warning').length)} warnings</div></div>
+    <div class="kpi drill" onclick="openMetric('rejected_gap')"><div class="kpi-accent" style="background:var(--rose-d)"></div><div class="kl">❌ Unpaid (to chase)</div><div class="kv" style="color:var(--rose-d)">${f0(totRejected)}</div><div class="ks">BMW cut what we claimed</div></div>
+    <div class="kpi drill" onclick="openMetric('pricing_gap')"><div class="kpi-accent" style="background:var(--lemon)"></div><div class="kl">🔧 Pricing Difference</div><div class="kv lem">${f0(totPricing)}</div><div class="ks">incadea rate vs BMW rate</div></div>
+    ${over>0.5?oldCard('over_credited','sky','➕ BMW Over-credited',over,'paid above invoice · handling charges / combined'):''}
+    ${noInv>0.5?oldCard('no_invoice','slate','🧾 Credited · No Invoice',noInv,'incadea invoice not loaded'):''}
+    ${pw.length?oldCard('paid_warnings','mint','👁️ Paid Warnings (cleared)',pw.length,`paid &amp; repriced · ${pwAck} acknowledged`):''}
+    ${orph.length?oldCard('no_submission','pur','💳 Credited · No Submission',_sum(orph,'accepted'),`${f0(orph.length)} claims · submission file not loaded`):''}
+    ${dupN?oldCard('duplicates','slate','🔁 Duplicates (excluded)',dupN,'sent twice · not counted in totals'):''}</div>`
+  else document.getElementById('K_dash').innerHTML=`
     <div class="ov"><div class="ov-top">
       <div class="${m('invoiced')}"><div class="ov-l">Invoiced in incadea</div><div class="ov-v">${eur(invoiced)}</div><div class="ov-s">${f0(claims.length)} claims, ${f0(new Set(claims.map(c=>c.vin).filter(Boolean)).size)} vehicles</div></div>
       <div class="${m('credited')}"><div class="ov-l">Credited by BMW</div><div class="ov-v">${eur(accepted)}</div><div class="ov-s">${rate.toFixed(1)}% of invoiced, ${f0(answered)} claims answered</div></div>

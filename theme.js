@@ -10,6 +10,48 @@
 // ═══════════════════════════════════════════════════════════════
 (function () {
   'use strict'
+
+  // ── design switch: "View previous design" / "View new design" ──
+  // The choice is kept in this browser only; everyone else keeps the new design.
+  var KEY = 'bmw_design', OLD = false
+  try { OLD = localStorage.getItem(KEY) === 'old' } catch (e) {}
+  window.BMW_OLD_DESIGN = OLD
+  if (OLD) { var css = document.querySelector('link[href^="theme.css"]'); if (css) css.remove() }
+  function addSwitch () {
+    var b = document.createElement('button'), help = document.querySelector('.help-btn')
+    var st = document.createElement('style'); st.textContent = '@media print{#designSwitch{display:none!important}}'; document.head.appendChild(st)
+    b.type = 'button'; b.id = 'designSwitch'; b.className = 'help-btn'
+    b.textContent = OLD ? 'View new design' : 'View previous design'
+    b.title = 'Compare the two designs. Only this browser changes; the numbers are the same in both.'
+    b.onclick = function () {
+      try {
+        localStorage.setItem(KEY, OLD ? 'new' : 'old')
+        var a = document.querySelector('.si.active[data-page]'); if (a) sessionStorage.setItem('bmw_design_page', a.dataset.page)
+      } catch (e) {}
+      location.reload()
+    }
+    if (help) help.insertAdjacentElement('afterend', b)
+    else {
+      b.className = ''
+      b.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:150;padding:9px 14px;border:1px solid #c9d0d9;border-radius:6px;background:#fff;color:#1f4e8c;font:600 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(20,30,45,.15)'
+      document.body.appendChild(b)
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSwitch); else addSwitch()
+  // come back to the tab that was open before the switch
+  window.addEventListener('load', function () {
+    try {
+      var p = sessionStorage.getItem('bmw_design_page'); sessionStorage.removeItem('bmw_design_page')
+if (!p) return
+      // the page wires its menu only after sign-in is checked, so try until the tab opens
+      var left = 50, t = setInterval(function () {
+        var s = document.querySelector('.si[data-page="' + p + '"]')
+        if (!s || s.classList.contains('active') || !left--) return clearInterval(t)
+        s.click()
+      }, 200)
+    } catch (e) {}
+  })
+  if (OLD) return
   var ONE = '(?:[\\u{1F1E6}-\\u{1F1FF}]{2}|[\\u{1F300}-\\u{1FAFF}\\u2600-\\u2604\\u2607-\\u2712\\u2728\\u2705\\u274C\\u2753\\u2757\\u2795\\u2796\\u23E9-\\u23F3\\u231A\\u231B\\u2B50\\u26D4](?:[\\uFE0F\\u{1F3FB}-\\u{1F3FF}]|\\u200D[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF])*)'
   // ink-only signs stay: ✓ ✔ ✕ ✗ ✎ ☰
   var HAS = new RegExp(ONE, 'u'), ALL = new RegExp(ONE + '\\s*', 'gu')
