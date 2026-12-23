@@ -295,6 +295,8 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans
   @page{margin:14mm}
 }
 </style>
+<link rel="stylesheet" href="theme.css?v=1">
+<script src="theme.js?v=1"></script>
 </head>
 <body>
 <div class="app">
@@ -559,11 +561,13 @@ const S = { inv:[], subs:[], cred:[], resub:{}, me:null, scope:'all', sortState:
 window.S = S
 
 // ── single source of truth for the app version (shown in the header + sidebar) ──
-const APP_VERSION='v5.62'
+const APP_VERSION='v5.63'
 ;(()=>{const vc=document.getElementById('verChip');if(vc){vc.textContent=APP_VERSION;vc.style.cursor='pointer';vc.title='What changed — click for the changelog';vc.addEventListener('click',()=>window.openChangelog&&window.openChangelog())}
   const vf=document.getElementById('verFoot');if(vf)vf.textContent='© IanTradingSAL · '+APP_VERSION})()
 // ── change history (newest first). type: 'fix' | 'feat' ──
 const CHANGELOG=[
+  {v:'v5.63',date:'2026-12-23',items:[
+    {t:'feat',d:'New calmer look on every page: dark figures, one blue for links and buttons, red only for money to recover, errors and overdue items. Decorative emojis were removed; table headings and status marks now use words. No calculation changed.'}]},
   {v:'v5.62',date:'2026-12-23',items:[
     {t:'fix',d:'Unpaid (to chase) can no longer exceed the invoice. When the claimed price on the credit note is higher than the whole invoice (e.g. claim 513655 — oil line claimed as 12012 instead of 120.12, showing €11,848.11 unpaid on a €177.06 invoice), it is now ignored and the gap is split by claim status instead. 513655 now shows €13.17 pricing difference and €0.00 unpaid.'}]},
   {v:'v5.61',date:'2026-09-04',items:[
@@ -1200,7 +1204,7 @@ function openClaim(kind,no){
           <td style="max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(it.claim_item_description)}">${esc(it.claim_item_description||'')}</td>
           <td class="mono" style="color:var(--muted)" title="${esc(it.defect_text)}">${esc(it.defect_code||'—')}</td>
           <td class="num">${f0(it.accepted_qty)}</td><td class="num" style="font-weight:600">${f(it.accepted_price_incl_hc)}</td>
-          <td>${it.crediting_item_status==='Success'?'<span class="badge b-mint">✓</span>':it.crediting_item_status==='Warning'?'<span class="badge b-lem">⚠</span>':'<span class="badge b-rose">✗</span>'}</td></tr>`).join('')}</tbody></table></div>`
+          <td>${it.crediting_item_status==='Success'?'<span class="badge b-mint">Success</span>':it.crediting_item_status==='Warning'?'<span class="badge b-lem">Warning</span>':'<span class="badge b-rose">Error</span>'}</td></tr>`).join('')}</tbody></table></div>`
         :'<div class="vin-empty">⏳ This claim was submitted to BMW but no credit note has been received yet.</div>'}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         ${claim.vin?`<button class="btn btn-bmw btn-sm" onclick="closeModal();openVin('${esc(claim.vin)}')">🚗 Full VIN history</button>`:''}
@@ -2054,7 +2058,7 @@ function rDash(){
   const makeRows=Object.entries(byMake).map(([k,v])=>({label:k,value:v})).sort((a,b)=>b.value-a.value).slice(0,8)
   document.getElementById('CH_make').innerHTML=hbars(makeRows,{money:true})
   // monthly table
-  let h=`<div class="tw"><table class="t"><thead><tr><th>Month</th><th class="num">Claims</th><th class="num">Invoiced €</th><th class="num">Credited €</th><th class="num">Cred %</th><th class="num">Gap €</th><th class="num">✅</th><th class="num">⚠️</th><th class="num">❌</th><th class="num">⏳</th></tr></thead><tbody>`
+  let h=`<div class="tw"><table class="t"><thead><tr><th>Month</th><th class="num">Claims</th><th class="num">Invoiced €</th><th class="num">Credited €</th><th class="num">Cred %</th><th class="num">Gap €</th><th class="num">Success</th><th class="num">Warning</th><th class="num">Error</th><th class="num">Pending</th></tr></thead><tbody>`
   ;[...series].reverse().forEach(m=>{const cr=pct(m.accepted,m.invoiced);h+=`<tr><td style="font-weight:700">${fmM(m.month)}</td><td class="num">${m.cnt}</td><td class="num">${f0(m.invoiced)}</td><td class="num" style="font-weight:700">${f0(m.accepted)}</td><td class="num"><span style="font-weight:700;color:${cr>=85?'var(--mint-d)':cr>=65?'var(--lemon-d)':'var(--rose-d)'}">${cr.toFixed(0)}%</span></td><td class="num" style="color:var(--rose-d)">${f0(m.invoiced-m.accepted)}</td><td class="num" style="color:var(--mint-d)">${m.success}</td><td class="num" style="color:var(--lemon-d)">${m.warn}</td><td class="num" style="color:var(--rose-d)">${m.err}</td><td class="num" style="color:var(--sun)">${m.pending}</td></tr>`})
   const t=series.reduce((a,m)=>({cnt:a.cnt+m.cnt,invoiced:a.invoiced+m.invoiced,accepted:a.accepted+m.accepted,success:a.success+m.success,warn:a.warn+m.warn,err:a.err+m.err,pending:a.pending+m.pending}),{cnt:0,invoiced:0,accepted:0,success:0,warn:0,err:0,pending:0})
   h+=`</tbody><tfoot><tr><td>TOTAL</td><td class="num">${t.cnt}</td><td class="num">${f0(t.invoiced)}</td><td class="num">${f0(t.accepted)}</td><td class="num">${pct(t.accepted,t.invoiced).toFixed(0)}%</td><td class="num">${f0(t.invoiced-t.accepted)}</td><td class="num">${t.success}</td><td class="num">${t.warn}</td><td class="num">${t.err}</td><td class="num">${t.pending}</td></tr></tfoot></table></div>`
@@ -2447,9 +2451,9 @@ function rStatement(){
     else if(c._otype==='shortfall'){
       ob='<span class="badge b-lem">🔻 Shortfall</span>'
       if(ms==='resubmitted')ob+=' <span class="badge b-sun">↺ Resubmitted</span>'
-      else if((c.rejected||0)>0.5&&(c.pricing_diff||0)>0.5)ob+=` <span class="badge b-rose" title="BMW rejected €${f(c.rejected)}">❌ €${f(c.rejected)}</span> <span class="badge b-lem" title="Pricing diff €${f(c.pricing_diff)}">🔧 €${f(c.pricing_diff)}</span>`
-      else if((c.rejected||0)>0.5)ob+=` <span class="badge b-rose" title="BMW rejected this amount">❌ €${f(c.rejected)}</span>`
-      else if((c.pricing_diff||0)>0.5)ob+=` <span class="badge b-lem" title="incadea vs BMW rate difference">🔧 €${f(c.pricing_diff)}</span>`
+      else if((c.rejected||0)>0.5&&(c.pricing_diff||0)>0.5)ob+=` <span class="badge b-rose" title="BMW rejected €${f(c.rejected)}">Unpaid €${f(c.rejected)}</span> <span class="badge b-lem" title="Pricing diff €${f(c.pricing_diff)}">Pricing €${f(c.pricing_diff)}</span>`
+      else if((c.rejected||0)>0.5)ob+=` <span class="badge b-rose" title="BMW rejected this amount">Unpaid €${f(c.rejected)}</span>`
+      else if((c.pricing_diff||0)>0.5)ob+=` <span class="badge b-lem" title="incadea vs BMW rate difference">Pricing €${f(c.pricing_diff)}</span>`
     }else if(c._otype==='accepted'){ob='<span class="badge b-n" title="You acknowledged this gap — not chasing, but money is still missing">✓ Accepted</span>'}
     else if(c._otype==='handled'){ob=manBadge(c)}
     else{ob='<span class="badge b-mint">✅ Settled</span>'}
