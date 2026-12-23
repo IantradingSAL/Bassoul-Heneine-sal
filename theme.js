@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-//  theme.js — companion of theme.css (load in <head>, no defer).
+//  theme.js — companion of theme.css, BMW / MINI warranty pages only (load in <head>, no defer).
 //  1) Takes decorative emojis out of the interface text on screen.
 //     An emoji that is the ONLY content of a button or table cell is
 //     replaced by a word, a symbol or a plain icon, never just lost.

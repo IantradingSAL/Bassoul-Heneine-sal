@@ -66,6 +66,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans
 .ct-sub{font-size:11px;color:var(--muted);font-weight:500;margin:3px 0 0}
 .grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:15px;margin-bottom:15px}
 @media(max-width:1000px){.grid-2{grid-template-columns:1fr}}
+.grid-2>*{min-width:0}
 .btn{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#475569;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
 .btn:hover{background:var(--surf2);border-color:#d4dbe6}
 .btn-bmw{background:var(--bmw);color:#fff;border-color:var(--bmw)}.btn-bmw:hover{background:var(--bmw-d)}
@@ -294,6 +295,24 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans
   .t th{position:static}
   @page{margin:14mm}
 }
+/* dashboard overview */
+.ov{background:#fff;border:1px solid var(--th-line);border-radius:6px;margin-bottom:16px}
+.ov-top{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0 18px}
+.ov-top>div{padding:0 26px;border-left:1px solid var(--th-line)}.ov-top>div:first-child{border-left:0}
+.ov-l{font-size:13px;color:var(--th-mut);font-weight:500}
+.ov-v{font-size:30px;font-weight:600;letter-spacing:-.6px;color:var(--th-ink);margin:6px 0 4px;font-variant-numeric:tabular-nums;line-height:1.1}
+.ov-s{font-size:12.5px;color:var(--th-dim)}
+.ov-bar{height:6px;background:#dde2e9;margin:0 26px 20px;border-radius:3px;overflow:hidden}.ov-bar i{display:block;height:100%;background:var(--th-blue)}
+.ov-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}.ov-two .ov{margin:0}
+.ov-h{padding:16px 22px 12px;border-bottom:1px solid var(--th-line)}.ov-h b{font-size:15px;font-weight:600;color:var(--th-ink);display:block}.ov-h span{font-size:12.5px;color:var(--th-mut)}
+.ov-r{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:12px 22px;border-bottom:1px solid #edf0f3;font-size:13.5px;color:var(--th-ink)}
+.ov-r:last-child{border:0}.ov-r small{display:block;font-size:12px;color:var(--th-dim);margin-top:2px}
+.ov-r .n{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.ov-r .m{min-width:86px;text-align:right;font-variant-numeric:tabular-nums;color:var(--th-mut)}
+.ov-r .red{color:var(--th-red)}.ov-ld{grid-template-columns:1fr auto;padding:9px 22px}.ov-ld .m{color:var(--th-ink);font-weight:500;font-size:14px}
+.ov-ld.tot{border-top:1px solid #aeb7c2;font-weight:600;padding:12px 22px}.ov-ld.tot .m{font-weight:600;font-size:16px}
+.ov-info{font-size:12.5px;color:var(--th-mut);padding:2px 4px 18px}.ov-info b{color:var(--th-ink);font-weight:600}
+@media(max-width:760px){.ov-top,.ov-two{grid-template-columns:1fr}.ov-top>div{border:0;padding:8px 22px}.ov-v{font-size:26px}.ov-bar{margin:0 22px 18px}.ov-h{padding-left:16px;padding-right:16px}.ov-r,.ov-ld.tot{padding-left:16px;padding-right:16px;gap:10px}.ov-r .m{min-width:62px}}
+.ov-top>.go,.ov-r.go,.ov-info .go{cursor:pointer}.ov-r.go:hover{background:#f5f7fa}.ov-top>.go:hover .ov-v,.ov-info .go:hover{color:var(--th-blue)}.go:focus-visible{outline:2px solid var(--th-blue);outline-offset:-2px}
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
 <script src="theme.js?v=1"></script>
@@ -349,8 +368,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans
     <div class="page active" id="P_dashboard">
       <div id="fuReminder"></div>
       <div id="freshness"></div>
-      <div class="card" id="flowCard" style="padding:16px 20px"><div id="flow"></div></div>
-      <div class="kpis" id="K_dash"></div>
+      <div id="K_dash"></div>
       <div class="grid-2">
         <div class="card"><div class="card-h"><div><div class="ct">📈 Credited Value Trend</div><div class="ct-sub">Monthly € credited by BMW &amp; claim volume</div></div></div><div id="CH_trend" class="chart-wrap"></div></div>
         <div class="card"><div class="card-h"><div><div class="ct">🎯 Claim Status Mix</div><div class="ct-sub">Pending vs answered outcome</div></div></div><div id="CH_status"></div></div>
@@ -561,11 +579,17 @@ const S = { inv:[], subs:[], cred:[], resub:{}, me:null, scope:'all', sortState:
 window.S = S
 
 // ── single source of truth for the app version (shown in the header + sidebar) ──
-const APP_VERSION='v5.63'
+const APP_VERSION='v5.64'
 ;(()=>{const vc=document.getElementById('verChip');if(vc){vc.textContent=APP_VERSION;vc.style.cursor='pointer';vc.title='What changed — click for the changelog';vc.addEventListener('click',()=>window.openChangelog&&window.openChangelog())}
   const vf=document.getElementById('verFoot');if(vf)vf.textContent='© IanTradingSAL · '+APP_VERSION})()
 // ── change history (newest first). type: 'fix' | 'feat' ──
 const CHANGELOG=[
+  {v:'v5.64',date:'2026-12-23',items:[
+    {t:'fix',d:'Needs Attention counted every claim BMW ever marked Error or Warning (457). It now counts only open ones: warnings BMW paid, claims already dealt with or acknowledged, and extra claims on a repair counted under its main claim are left out. The menu badge and the list use the same rule.'},
+    {t:'feat',d:'New dashboard top: three totals, a "To act on" list, and a statement showing where the Not Credited amount is, line by line. Credits whose incadea invoice is not loaded have their own line instead of counting as paid above invoice.'},
+    {t:'fix',d:'BMW Statement: Accepted gap showed €0 and Outstanding was too low in the default view. The boxes now cover all claims; the list still follows the Show filter.'},
+    {t:'fix',d:'The monthly table now says that 2025 is not included. The Not Credited panel now ends on the same total as the dashboard.'},
+    {t:'feat',d:'The new look now applies to the BMW / MINI warranty pages only. All other pages are back to their previous look.'}]},
   {v:'v5.63',date:'2026-12-23',items:[
     {t:'feat',d:'New calmer look on every page: dark figures, one blue for links and buttons, red only for money to recover, errors and overdue items. Decorative emojis were removed; table headings and status marks now use words. No calculation changed.'}]},
   {v:'v5.62',date:'2026-12-23',items:[
@@ -1154,7 +1178,10 @@ function isPaidWarning(c){return c.answered&&c.status_overall==='Warning'&&(c.re
 // manually acknowledged: a human reviewed the warning and accepted it — drop it from attention.
 function isAcked(c){return manStatus(c)==='acknowledged'}
 // a claim still worth attention = an Error/Warning that isn't handled, acknowledged, or a paid-warning
-function needsAttn(c){const k=effKey(c);return (k==='Error'||k==='Warning')&&!isHandled(c)&&!isAcked(c)&&!isPaidWarning(c)}
+// (a supplementary claim is counted on the main claim of the same repair, which carries the money)
+function needsAttn(c){const k=effKey(c);return !c._secondary&&(k==='Error'||k==='Warning')&&!isHandled(c)&&!isAcked(c)&&!isPaidWarning(c)}
+// which line of the dashboard "Where the gap is" statement a claim's gap belongs to
+function gapPart(c){if(c.gap<-0.005)return c.inv?'over':'noinv';if(c.gap<=0.005)return null;if(effPending(c))return 'pending';return isHandled(c)?'handled':'open'}
 function manBadge(c){const s=manStatus(c);if(!s)return ''
   if(s==='duplicate')return ` <span class="badge b-n" title="Duplicate — excluded from all reports (closed)">🔁 Duplicate · closed ✎</span>`
   if(s==='acknowledged')return ` <span class="badge b-mint" title="Warning reviewed &amp; accepted — no action needed ✎">👁️ acknowledged ✎</span>`
@@ -1389,9 +1416,9 @@ const METRIC_DEFS={
   credited:{icon:'📑',title:'Credited by BMW',accent:'var(--mint-d)',sub:'Claims with an accepted credit note',src:['cred'],focus:'Credited €',
     rows:()=>scopedClaims().filter(c=>c.accepted>0).concat(scopedOrphans().filter(o=>o.accepted>0)).sort((a,b)=>b.accepted-a.accepted),
     stats:r=>[['Lines credited',f0(r.length)],['Credited €','€'+f0(_sum(r,'accepted'))],['Invoiced €','€'+f0(_sum(r,'invoiced'))],['Avg cred %',pct(_sum(r,'accepted'),_sum(r,'invoiced')).toFixed(1)+'%']]},
-  not_credited:{icon:'Δ',title:'Not Credited — Gap to recover',accent:'var(--rose-d)',sub:'Invoiced amount BMW has not (yet) credited',src:['inv','cred'],focus:'Gap €',
-    rows:()=>scopedClaims().filter(c=>c.gap>0.5).sort((a,b)=>b.gap-a.gap),
-    stats:r=>[['Open claims',f0(r.length)],['Gap €','€'+f0(_sum(r,'gap'))],['Still pending',f0(r.filter(effPending).length)],['Errors / Warnings',f0(r.filter(c=>c.status_overall==='Error'||c.status_overall==='Warning').length)]]},
+  not_credited:{icon:'Δ',title:'Not Credited',accent:'var(--rose-d)',sub:'Invoiced amount BMW has not (yet) credited',src:['inv','cred'],focus:'Gap €',
+    rows:()=>scopedClaims().filter(c=>c.gap>0.005).sort((a,b)=>b.gap-a.gap),
+    stats:r=>[['Claims with a gap',f0(r.length)],['Gap €','€'+f0(_sum(r,'gap'))],['Less surplus on other claims','−€'+f0(-_sum(scopedClaims().filter(c=>c.gap<0),'gap'))],['Not credited €','€'+f0(_sum(scopedClaims(),'gap'))],['Still pending',f0(r.filter(effPending).length)],['Errors / Warnings',f0(r.filter(c=>c.status_overall==='Error'||c.status_overall==='Warning').length)]]},
   total_claims:{icon:'📋',title:'Total Claims',accent:'var(--bmw)',sub:'Every reconciled warranty & BSI claim in scope',src:['inv','sub','cred'],focus:'Status',
     rows:()=>scopedClaims().concat(scopedOrphans()),
     stats:r=>[['Claims',f0(r.length)],['Unique VINs',f0(_uniq(r,'vin'))],['Invoiced €','€'+f0(_sum(r,'invoiced'))],['Credited €','€'+f0(_sum(r,'accepted'))]]},
@@ -1455,11 +1482,13 @@ const METRIC_DEFS={
   st_credited:{icon:'💰',title:'Statement · Credited €',accent:'var(--mint-d)',sub:'Matches the current Statement filters',src:['cred'],focus:'Credited €',
     rows:()=>(window._stRows||[]).filter(c=>c.accepted>0).sort((a,b)=>b.accepted-a.accepted),stats:ST_OWED},
   st_outstanding:{icon:'📌',title:'Statement · Outstanding €',accent:'var(--rose-d)',sub:'Everything BMW still owes · current filters',src:['inv','cred'],focus:'Gap €',
-    rows:()=>(window._stRows||[]).filter(c=>c._owed>0.5).sort((a,b)=>b._owed-a._owed),stats:ST_OWED},
+    rows:()=>(window._stAll||[]).filter(c=>c._owed>0.005).sort((a,b)=>b._owed-a._owed),stats:ST_OWED},
   st_pending:{icon:'⏳',title:'Statement · Pending €',accent:'var(--sun)',sub:'Submitted, awaiting BMW answer · current filters',src:['sub'],focus:'Status',
-    rows:()=>(window._stRows||[]).filter(c=>c._pending).sort((a,b)=>b.invoiced-a.invoiced),stats:ST_OWED},
+    rows:()=>(window._stAll||[]).filter(c=>c._pending).sort((a,b)=>b.invoiced-a.invoiced),stats:ST_OWED},
   st_shortfall:{icon:'🔻',title:'Statement · Shortfall €',accent:'var(--lemon-d)',sub:'Answered but underpaid by BMW · still chasing (excludes acknowledged/accepted gaps)',src:['cred'],focus:'Gap €',
-    rows:()=>(window._stRows||[]).filter(c=>c._shortfall>0.5).sort((a,b)=>b._shortfall-a._shortfall),stats:ST_OWED},
+    rows:()=>(window._stAll||[]).filter(c=>c._shortfall>0.005).sort((a,b)=>b._shortfall-a._shortfall),stats:ST_OWED},
+  st_accepted:{icon:'✓',title:'Statement · Accepted gap €',accent:'var(--muted)',sub:'Gaps you acknowledged — known, not being chased',src:['cred'],focus:'Gap €',
+    rows:()=>(window._stAll||[]).filter(c=>c._accepted>0.005).sort((a,b)=>b._accepted-a._accepted),stats:ST_OWED},
   // ── INSIGHTS · Pending tab (same scopedClaims as dashboard → counts match) ──
   ins_overdue:{icon:'🐌',title:'Insights · Overdue Pending (>60d)',accent:'var(--rose-d)',sub:'Submitted over 60 days ago, still no credit note',src:['sub'],focus:'Status',
     rows:()=>{const t=new Date().toISOString().slice(0,10);return scopedClaims().filter(effPending).map(c=>({...c,_age:c.document_date?days(c.document_date,t):null})).filter(c=>c._age!=null&&c._age>60).sort((a,b)=>(b._age||0)-(a._age||0))},
@@ -1489,8 +1518,14 @@ const METRIC_DEFS={
   pricing_gap:{icon:'🔧',title:'Pricing Difference',accent:'var(--lemon-d)',sub:'incadea rate vs BMW rate (invoiced − claimed; where claimed price is missing, the gap on accepted claims)',src:['inv','cred'],focus:'Pricing diff €',cols:RCOLS,
     rows:()=>scopedClaims().filter(c=>Math.abs(c.pricing_diff)>0.005&&!isHandled(c)).sort((a,b)=>b.pricing_diff-a.pricing_diff),
     stats:r=>[['Claims',f0(r.length)],['Pricing diff €','€'+f0(_sum(r,'pricing_diff'))],['Invoiced €','€'+f0(_sum(r,'invoiced'))],['Paid €','€'+f0(_sum(r,'accepted'))]]},
+  no_invoice:{icon:'🧾',title:'Credited · Invoice Not Loaded',accent:'var(--slate)',sub:'BMW paid these claims, but their incadea invoice (GAR) is not in the uploaded invoice files — upload it to complete the figures',src:['cred'],focus:'Credited €',
+    rows:()=>scopedClaims().filter(c=>gapPart(c)==='noinv').sort((a,b)=>b.accepted-a.accepted),
+    stats:r=>[['Claims',f0(r.length)],['Credited €','€'+f0(_sum(r,'accepted'))],['Unique VINs',f0(_uniq(r,'vin'))]]},
+  handled_gap:{icon:'✅',title:'Already Dealt With',accent:'var(--slate)',sub:'Gap on claims you marked as credited, resubmitted, resolved or rejected — no longer chased',src:['inv','cred'],focus:'Gap €',
+    rows:()=>scopedClaims().filter(c=>gapPart(c)==='handled').sort((a,b)=>b.gap-a.gap),
+    stats:r=>[['Claims',f0(r.length)],['Gap €','€'+f0(_sum(r,'gap'))],['Invoiced €','€'+f0(_sum(r,'invoiced'))],['Credited €','€'+f0(_sum(r,'accepted'))]]},
   over_credited:{icon:'➕',title:'BMW Over-credited',accent:'var(--sky)',sub:'Claims where BMW credited MORE than we invoiced (handling charges added on top, or several invoices combined into one claim). This surplus is why Not Credited is smaller than the total Pricing Difference.',src:['inv','cred'],focus:'Over €',cols:RCOLS,
-    rows:()=>scopedClaims().filter(c=>((c.accepted||0)-(c.invoiced||0))>0.005).sort((a,b)=>((b.accepted-b.invoiced)-(a.accepted-a.invoiced))),
+    rows:()=>scopedClaims().filter(c=>gapPart(c)==='over').sort((a,b)=>((b.accepted-b.invoiced)-(a.accepted-a.invoiced))),
     stats:r=>[['Claims',f0(r.length)],['Over-credited €','€'+f0(r.reduce((s,c)=>s+Math.max((c.accepted||0)-(c.invoiced||0),0),0))],['Invoiced €','€'+f0(_sum(r,'invoiced'))],['Credited €','€'+f0(_sum(r,'accepted'))]]},
 }
 function openMetric(id){
@@ -1675,8 +1710,8 @@ const HELP_SECTIONS=[
       what:'Claims submitted to BMW that have no credit note yet. These are amounts in limbo — money neither credited nor rejected. If you set a manual status (rejected, credited or resolved) on a pending claim, it leaves Pending; resubmitted stays pending.',
       formula:'Pending = claims with zero credit-note lines AND no terminal manual status',src:['sub'],metric:'pending',live:'pending'},
     {id:'attention',icon:'⚠️',q:'What is "Needs Attention"?',kw:['attention','errors','warnings','problem','rejected','issues'],
-      what:'Claims BMW answered but flagged — at least one line came back as a Warning or Error. These are the claims worth reviewing or resubmitting.',
-      formula:'Needs Attention = claims with status Error or Warning',src:['cred'],metric:'attention',live:'attention'},
+      what:'Claims BMW answered but flagged — at least one line came back as a Warning or Error. Only claims still open are counted: these are the ones worth reviewing or resubmitting.',
+      formula:'Needs Attention = Error or Warning\n                − warnings BMW paid\n                − claims you already dealt with or acknowledged\n                − extra claims on a repair counted under its main claim',src:['cred'],metric:'attention',live:'attention'},
     {id:'no_submission',icon:'💳',q:'What is "Credited · No Submission"?',kw:['no submission','orphan','credited no sub','missing submission'],
       what:'BMW credit notes that have no matching submission row in the loaded data — usually because the submission file for that period is not uploaded. The money is real, but the link is missing.',
       formula:'Orphan = credit note whose key matches no submission',src:['cred'],metric:'no_submission',live:'no_submission'},
@@ -2014,6 +2049,8 @@ function freshnessNudge(){
   showToast('⚠️ Data looks stale — upload the latest: '+names,8000)
 }
 window.freshnessNudge=freshnessNudge
+function openOverdue(){const f=document.getElementById('fu_filter');if(f)f.value='overdue';navTo('followups')}
+window.openOverdue=openOverdue
 function rDash(){
   renderFreshness();renderFuReminder()
   const claims=scopedClaims()
@@ -2022,35 +2059,50 @@ function rDash(){
   const pending=claims.filter(effPending).length,answered=claims.length-pending
   const err=claims.filter(c=>effKey(c)==='Error').length,warn=claims.filter(c=>effKey(c)==='Warning').length,success=claims.filter(c=>effKey(c)==='Success').length
   const series=monthly(claims).filter(m=>m.month.slice(0,4)!=='2025')  // hide 2025 from monthly performance
-  // total BMW credited ABOVE what we invoiced — the surplus (handling charges / combined invoices)
-  // that makes Not Credited come out lower than the gross Pricing Difference
-  // count every cent of over-credit (≥ €0.01) — same rule the drill page uses, so the card
-  // total exactly equals the sum of the rows behind it
-  const overCred=claims.reduce((s,c)=>{const o=(c.accepted||0)-(c.invoiced||0);return s+(o>0.005?o:0)},0)
-  const ocCard=overCred>0.5?`<div class="kpi drill" onclick="openMetric('over_credited')"><div class="kpi-accent" style="background:var(--sky)"></div><div class="kl">➕ BMW Over-credited</div><div class="kv sky">${f0(overCred)}</div><div class="ks">paid above invoice · handling charges / combined</div></div>`:''
-  const offCredits=scopedOrphans();const offVal=offCredits.reduce((s,c)=>s+c.accepted,0)
-  const offCard=offCredits.length?`<div class="kpi drill" onclick="openMetric('no_submission')"><div class="kpi-accent" style="background:var(--pur)"></div><div class="kl">💳 Credited · No Submission</div><div class="kv pur">${f0(offVal)}</div><div class="ks">${f0(offCredits.length)} claims · submission file not loaded</div></div>`:''
-  const dupN=scopedDuplicates().length
-  const dupCard=dupN?`<div class="kpi drill" onclick="openMetric('duplicates')"><div class="kpi-accent" style="background:var(--slate)"></div><div class="kl">🔁 Duplicates (excluded)</div><div class="kv slate">${f0(dupN)}</div><div class="ks">sent twice · not counted in totals</div></div>`:''
-  const pwList=claims.concat(scopedOrphans()).filter(isPaidWarning),pwN=pwList.length,pwAck=pwList.filter(isAcked).length
-  const pwCard=pwN?`<div class="kpi drill" onclick="openMetric('paid_warnings')"><div class="kpi-accent" style="background:var(--mint)"></div><div class="kl">👁️ Paid Warnings (cleared)</div><div class="kv mint">${f0(pwN)}</div><div class="ks">paid &amp; repriced · ${pwAck} acknowledged</div></div>`:''
-  // flow strip
-  document.getElementById('flow').innerHTML=`<div class="flow" style="margin:0">
-    <div class="flow-step drill" onclick="openMetric('invoiced')"><div class="fl-t">🧾 Invoiced (incadea)</div><div class="fl-v">€${f0(invoiced)}</div><div class="fl-s">${f0(claims.length)} claims billed</div></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step drill" onclick="openMetric('submitted')"><div class="fl-t">📨 Submitted to BMW</div><div class="fl-v">${f0(claims.length)}</div><div class="fl-s">${f0(answered)} answered · ${f0(pending)} pending</div></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step drill" onclick="openMetric('credited')"><div class="fl-t">📑 Credited by BMW</div><div class="fl-v" style="color:var(--mint-d)">€${f0(accepted)}</div><div class="fl-s">${pct(accepted,invoiced).toFixed(1)}% of invoiced</div></div>
-    <div class="flow-arrow">=</div>
-    <div class="flow-step drill" onclick="openMetric('not_credited')" style="background:#fff1f2"><div class="fl-t">Δ Not Credited</div><div class="fl-v" style="color:var(--rose-d)">€${f0(invoiced-accepted)}</div><div class="fl-s">gap to recover</div></div></div>`
+  // ── overview: three totals, open work, and a statement that adds up to Not Credited ──
+  const notCred=invoiced-accepted,rate=pct(accepted,invoiced)
+  const orph=scopedOrphans(),att=claims.concat(orph).filter(needsAttn),attEur=_sum(att,'rejected')
+  const pendEur=_sum(claims.filter(effPending),'gap')
+  // every cent of over-credit counts (≥ €0.01) — same rule as the drill page
+  const part=k=>_sum(claims.filter(c=>gapPart(c)===k),'gap')
+  const over=-part('over'),noInv=-part('noinv'),handled=part('handled')
+  // anything the lines below do not explain (e.g. a claim without an invoice) is shown, never hidden
+  const other=notCred-(totPricing+pendEur+totRejected+handled-over-noInv)
+  const fus=followups(),fuOd=fus.filter(f=>f._overdue).length,fuTd=fus.filter(f=>f._due).length
+  const eur=n=>(Math.round(n)<0?'−':'')+'€'+f0(Math.abs(n))
+  const go=js=>`go" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="${js}`
+  const m=k=>go(`openMetric('${k}')`)
+  const act=(js,t,sub,n,e,red)=>`<div class="ov-r ${js}"><div>${t}<small>${sub}</small></div><div class="n${red&&n?' red':''}">${f0(n)}</div><div class="m${red&&n?' red':''}">${e==null?'':eur(e)}</div></div>`
+  const line=(k,t,v,red)=>Math.abs(v)<0.5?'':`<div class="ov-r ov-ld ${k?m(k):''}"><div>${t}</div><div class="m${red?' red':''}">${eur(v)}</div></div>`
+  const pw=claims.concat(orph).filter(isPaidWarning),pwAck=pw.filter(isAcked).length,dupN=scopedDuplicates().length
+  const notes=[]
+  if(pw.length)notes.push(`<span class="${m('paid_warnings')}"><b>${f0(pw.length)}</b> warnings were paid by BMW, no action needed (${f0(pwAck)} acknowledged).</span>`)
+  if(dupN)notes.push(`<span class="${m('duplicates')}"><b>${f0(dupN)}</b> duplicate claim${dupN>1?'s are':' is'} left out of the totals.</span>`)
+  if(orph.length)notes.push(`<span class="${m('no_submission')}"><b>${f0(orph.length)}</b> credited claims (${eur(_sum(orph,'accepted'))}) have no submission file loaded.</span>`)
   document.getElementById('K_dash').innerHTML=`
-    <div class="kpi drill" onclick="openMetric('total_claims')"><div class="kpi-accent" style="background:var(--bmw)"></div><div class="kl">📋 Total Claims</div><div class="kv bmw">${f0(claims.length)}</div><div class="ks">${f0(new Set(claims.map(c=>c.vin).filter(Boolean)).size)} unique VINs</div></div>
-    <div class="kpi drill" onclick="openMetric('credited')"><div class="kpi-accent" style="background:var(--mint)"></div><div class="kl">💰 Credited (€)</div><div class="kv mint">${f0(accepted)}</div><div class="ks">of €${fk(invoiced)} invoiced</div></div>
-    <div class="kpi drill" onclick="openMetric('credited_rate')"><div class="kpi-accent" style="background:var(--sky)"></div><div class="kl">🎯 Credited Rate</div><div class="kv sky">${pct(accepted,invoiced).toFixed(1)}%</div><div class="ks">€${fk(invoiced-accepted)} gap</div></div>
-    <div class="kpi drill" onclick="openMetric('pending')"><div class="kpi-accent" style="background:var(--sun)"></div><div class="kl">⏳ Pending Answer</div><div class="kv sun">${f0(pending)}</div><div class="ks">submitted, awaiting BMW</div></div>
-    <div class="kpi drill" onclick="openMetric('attention')"><div class="kpi-accent" style="background:var(--rose)"></div><div class="kl">⚠️ Needs Attention</div><div class="kv rose">${f0(err+warn)}</div><div class="ks">${err} errors · ${warn} warnings</div></div>
-    <div class="kpi drill" onclick="openMetric('rejected_gap')"><div class="kpi-accent" style="background:var(--rose-d)"></div><div class="kl">❌ Unpaid (to chase)</div><div class="kv" style="color:var(--rose-d)">${f0(totRejected)}</div><div class="ks">BMW cut what we claimed</div></div>
-    <div class="kpi drill" onclick="openMetric('pricing_gap')"><div class="kpi-accent" style="background:var(--lemon)"></div><div class="kl">🔧 Pricing Difference</div><div class="kv lem">${f0(totPricing)}</div><div class="ks">incadea rate vs BMW rate</div></div>`+ocCard+pwCard+offCard+dupCard
+    <div class="ov"><div class="ov-top">
+      <div class="${m('invoiced')}"><div class="ov-l">Invoiced in incadea</div><div class="ov-v">${eur(invoiced)}</div><div class="ov-s">${f0(claims.length)} claims, ${f0(new Set(claims.map(c=>c.vin).filter(Boolean)).size)} vehicles</div></div>
+      <div class="${m('credited')}"><div class="ov-l">Credited by BMW</div><div class="ov-v">${eur(accepted)}</div><div class="ov-s">${rate.toFixed(1)}% of invoiced, ${f0(answered)} claims answered</div></div>
+      <div class="${m('not_credited')}"><div class="ov-l">Not credited</div><div class="ov-v">${eur(notCred)}</div><div class="ov-s">${(invoiced?100-rate:0).toFixed(1)}% of invoiced</div></div>
+    </div><div class="ov-bar"><i style="width:${Math.max(0,Math.min(100,rate))}%"></i></div></div>
+    <div class="ov-two">
+      <div class="ov"><div class="ov-h"><b>To act on</b><span>Open items only. Click a line to see the claims.</span></div>
+        ${act(m('attention'),'Needs attention','Rejected by BMW, not yet dealt with',att.length,attEur,true)}
+        ${act(go("openOverdue()"),'Follow-ups overdue',fuTd?`Past the date you set, plus ${f0(fuTd)} due today`:'Past the date you set',fuOd,null,true)}
+        ${act(m('pending'),'Pending answer','Submitted, waiting for BMW',pending,pendEur,false)}
+      </div>
+      <div class="ov"><div class="ov-h"><b>Where the ${eur(notCred)} is</b><span>Why invoiced and credited differ</span></div>
+        ${line('pricing_gap','Pricing difference (incadea rate vs BMW rate)',totPricing)}
+        ${line('pending',"Waiting for BMW's answer",pendEur)}
+        ${line('rejected_gap','Rejected, to chase',totRejected,true)}
+        ${line('handled_gap','Already dealt with',handled)}
+        ${line('over_credited','Less: paid by BMW above invoice',-over)}
+        ${line('no_invoice','Less: credited, but the invoice is not loaded',-noInv)}
+        ${line('','Other differences',other)}
+        <div class="ov-r ov-ld tot"><div>Not credited</div><div class="m">${eur(notCred)}</div></div>
+      </div>
+    </div>
+    ${notes.length?`<div class="ov-info">${notes.join(' ')}</div>`:''}`
   document.getElementById('CH_trend').innerHTML=trendChart(series.map(s=>({label:fmM(s.month),short:fmMs(s.month),value:s.accepted,count:s.cnt})))
   document.getElementById('CH_status').innerHTML=donutChart([{label:'Success',value:success,color:'#10b981'},{label:'Warning',value:warn,color:'#eab308'},{label:'Error',value:err,color:'#e11d48'},{label:'Pending',value:pending,color:'#f59e0b'}],{centerTop:f0(claims.length),centerSub:'CLAIMS'})
   document.getElementById('CH_gap').innerHTML=groupBarChart(series.map(s=>({label:fmMs(s.month),a:s.invoiced,b:s.accepted,aLabel:'Invoiced',bLabel:'Credited'})))
@@ -2062,6 +2114,8 @@ function rDash(){
   ;[...series].reverse().forEach(m=>{const cr=pct(m.accepted,m.invoiced);h+=`<tr><td style="font-weight:700">${fmM(m.month)}</td><td class="num">${m.cnt}</td><td class="num">${f0(m.invoiced)}</td><td class="num" style="font-weight:700">${f0(m.accepted)}</td><td class="num"><span style="font-weight:700;color:${cr>=85?'var(--mint-d)':cr>=65?'var(--lemon-d)':'var(--rose-d)'}">${cr.toFixed(0)}%</span></td><td class="num" style="color:var(--rose-d)">${f0(m.invoiced-m.accepted)}</td><td class="num" style="color:var(--mint-d)">${m.success}</td><td class="num" style="color:var(--lemon-d)">${m.warn}</td><td class="num" style="color:var(--rose-d)">${m.err}</td><td class="num" style="color:var(--sun)">${m.pending}</td></tr>`})
   const t=series.reduce((a,m)=>({cnt:a.cnt+m.cnt,invoiced:a.invoiced+m.invoiced,accepted:a.accepted+m.accepted,success:a.success+m.success,warn:a.warn+m.warn,err:a.err+m.err,pending:a.pending+m.pending}),{cnt:0,invoiced:0,accepted:0,success:0,warn:0,err:0,pending:0})
   h+=`</tbody><tfoot><tr><td>TOTAL</td><td class="num">${t.cnt}</td><td class="num">${f0(t.invoiced)}</td><td class="num">${f0(t.accepted)}</td><td class="num">${pct(t.accepted,t.invoiced).toFixed(0)}%</td><td class="num">${f0(t.invoiced-t.accepted)}</td><td class="num">${t.success}</td><td class="num">${t.warn}</td><td class="num">${t.err}</td><td class="num">${t.pending}</td></tr></tfoot></table></div>`
+  const y25=claims.filter(c=>String(c.month||'').slice(0,4)==='2025')
+  if(y25.length)h+=`<div class="ov-info" style="padding:10px 4px 0">2025 is not in this table: ${f0(y25.length)} claims, ${eur(_sum(y25,'invoiced'))} invoiced, ${eur(_sum(y25,'accepted'))} credited. The totals at the top include them.</div>`
   document.getElementById('T_monthly').innerHTML=series.length?h:'<div class="chart-empty">No data yet — upload your three files in the Upload Center.</div>'
 }
 
@@ -2359,8 +2413,8 @@ function exportUnlinked(){const rows=window._unlinkedRows||[];if(!rows.length){s
 window.exportUnlinked=exportUnlinked
 
 // ── BMW receivables statement: what BMW still owes us
-function statementRows(){
-  const mode=document.getElementById('st_out_mode')?.value||'tochase', mk=document.getElementById('st_make').value
+function statementRows(view){
+  const mode=view||document.getElementById('st_out_mode')?.value||'tochase', mk=document.getElementById('st_make').value
   let rows=scopedClaims().filter(c=>(!mk||c.make===mk)&&!c._secondary)
   rows.forEach(c=>{const handled=isHandled(c),acked=isAcked(c),wo=manStatus(c)==='rejected'
     c._pending=!handled&&effPending(c)
@@ -2415,12 +2469,15 @@ function rNotSub(){
   document.getElementById('T_notsub').innerHTML=h
 }
 function rStatement(){
+  // the boxes cover ALL claims; only the list below follows the "Show" filter (the default view
+  // hides accepted gaps, which made Accepted show €0 and Outstanding too low)
+  const all=statementRows('all');window._stAll=all
   const rows=statementRows();window._stRows=rows
   const mode=document.getElementById('st_out_mode')?.value||'tochase'
   const invoiced=rows.reduce((s,c)=>s+c.invoiced,0),credited=rows.reduce((s,c)=>s+c.accepted,0)
-  const pendingVal=rows.filter(c=>c._pending).reduce((s,c)=>s+c.invoiced,0)
-  const shortfallVal=rows.reduce((s,c)=>s+c._shortfall,0)
-  const acceptedVal=rows.reduce((s,c)=>s+c._accepted,0)
+  const pendingVal=all.filter(c=>c._pending).reduce((s,c)=>s+c.invoiced,0)
+  const shortfallVal=all.reduce((s,c)=>s+c._shortfall,0)
+  const acceptedVal=all.reduce((s,c)=>s+c._accepted,0)
   const outstanding=pendingVal+shortfallVal+acceptedVal   // TOTAL — everything BMW hasn't paid
   const toChase=pendingVal+shortfallVal                   // active only — excludes accepted gaps
   const scopeLbl=S.scope==='all'?'Warranty + BSI':S.scope==='bsi'?'BSI only':'Warranty only'
@@ -2431,13 +2488,13 @@ function rStatement(){
       <div class="co"><div class="stmt-co-name">Bassoul, Heneine SAL</div>Generated ${esc(today)}<br>${f0(rows.length)} claims${mode==='tochase'?' (to chase)':mode==='outstanding'?' (outstanding)':''}</div>
     </div>
     <div class="kpis" style="margin-bottom:16px">
-      <div class="kpi drill" onclick="openMetric('st_invoiced')"><div class="kpi-accent" style="background:var(--slate)"></div><div class="kl">🧾 Invoiced (€)</div><div class="kv slate">${f0(invoiced)}</div></div>
-      <div class="kpi drill" onclick="openMetric('st_credited')"><div class="kpi-accent" style="background:var(--mint)"></div><div class="kl">💰 Credited (€)</div><div class="kv mint">${f0(credited)}</div></div>
+      <div class="kpi drill" onclick="openMetric('st_invoiced')"><div class="kpi-accent" style="background:var(--slate)"></div><div class="kl">🧾 Invoiced (€)</div><div class="kv slate">${f0(invoiced)}</div><div class="ks">claims listed below</div></div>
+      <div class="kpi drill" onclick="openMetric('st_credited')"><div class="kpi-accent" style="background:var(--mint)"></div><div class="kl">💰 Credited (€)</div><div class="kv mint">${f0(credited)}</div><div class="ks">claims listed below</div></div>
       <div class="kpi drill" onclick="openMetric('st_outstanding')"><div class="kpi-accent" style="background:var(--rose)"></div><div class="kl">📌 Outstanding (€)</div><div class="kv rose">${f0(outstanding)}</div><div class="ks">total BMW owes incl. accepted</div></div>
       <div class="kpi" style="border-top:4px solid var(--bmw)"><div class="kpi-accent" style="background:var(--bmw)"></div><div class="kl" style="color:var(--bmw)">🎯 To Chase (€)</div><div class="kv" style="color:var(--bmw)">${f0(toChase)}</div><div class="ks">pending + active shortfall</div></div>
       <div class="kpi drill" onclick="openMetric('st_pending')"><div class="kpi-accent" style="background:var(--sun)"></div><div class="kl">⏳ Pending (€)</div><div class="kv sun">${f0(pendingVal)}</div><div class="ks">awaiting BMW answer</div></div>
       <div class="kpi drill" onclick="openMetric('st_shortfall')"><div class="kpi-accent" style="background:var(--lemon)"></div><div class="kl">🔻 Shortfall (€)</div><div class="kv lem">${f0(shortfallVal)}</div><div class="ks">underpaid · still chasing</div></div>
-      <div class="kpi"><div class="kpi-accent" style="background:var(--muted)"></div><div class="kl" style="color:var(--muted)">✓ Accepted gap (€)</div><div class="kv" style="color:var(--muted)">${f0(acceptedVal)}</div><div class="ks">acknowledged · not chasing</div></div>
+      <div class="kpi drill" onclick="openMetric('st_accepted')"><div class="kpi-accent" style="background:var(--muted)"></div><div class="kl" style="color:var(--muted)">✓ Accepted gap (€)</div><div class="kv" style="color:var(--muted)">${f0(acceptedVal)}</div><div class="ks">acknowledged · not chasing</div></div>
     </div>
     <div class="tw"><table class="t"><thead><tr><th>#</th><th>Invoice (GAR)</th><th>Kind</th><th>Make</th><th>VIN</th><th>Sub Date</th><th class="num">Invoiced €</th><th class="num">Credited €</th><th>Status</th><th class="num">Owed / Written Off €</th></tr></thead><tbody>`
   let woSepInserted=false
@@ -2467,8 +2524,8 @@ function rStatement(){
       <td class="num" style="font-weight:600">${c.answered?f(c.accepted):'—'}</td><td>${ob}</td>${owedCell}</tr>`})
   if(rows.length>800)h+=`<tr><td colspan="10" style="text-align:center;padding:14px;color:var(--muted)">… ${rows.length-800} more — filter to narrow</td></tr>`
   const woTotal=rows.filter(c=>c._otype==='writtenoff').reduce((s,c)=>s+c._woAmt,0)
-  h+=`</tbody><tfoot><tr><td colspan="6">TOTAL · ${f0(rows.length)} claims</td><td class="num">${f0(invoiced)}</td><td class="num">${f0(credited)}</td><td></td><td class="num" style="color:var(--rose-d)">${f0(outstanding)}${woTotal>0.5?` <span style="font-size:9px;color:var(--muted);font-weight:400">+ €${f0(woTotal)} written off</span>`:''}</td></tr></tfoot></table></div>
-    <div style="font-size:10px;color:var(--faint);margin-top:10px">📌 Outstanding = everything BMW hasn't paid (pending + active shortfall + accepted gaps) — your full receivable. 🎯 To Chase = pending + active shortfall only. ✓ Accepted = you acknowledged the gap (know it's there, not pursuing it). 🔻 Shortfall = BMW answered but credited less and you're still chasing it.</div>
+  h+=`</tbody><tfoot><tr><td colspan="6">TOTAL · ${f0(rows.length)} claims</td><td class="num">${f0(invoiced)}</td><td class="num">${f0(credited)}</td><td></td><td class="num" style="color:var(--rose-d)">${f0(_sum(rows,'_owed'))}${woTotal>0.5?` <span style="font-size:9px;color:var(--muted);font-weight:400">+ €${f0(woTotal)} written off</span>`:''}</td></tr></tfoot></table></div>
+    <div style="font-size:10px;color:var(--faint);margin-top:10px">📌 Outstanding = everything BMW hasn't paid (pending + active shortfall + accepted gaps) — your full receivable. 🎯 To Chase = pending + active shortfall only. ✓ Accepted = you acknowledged the gap (know it's there, not pursuing it). 🔻 Shortfall = BMW answered but credited less and you're still chasing it. Gaps of €0.50 or less count in the boxes but are not listed.</div>
   </div>`
   document.getElementById('T_statement').innerHTML = h
 }

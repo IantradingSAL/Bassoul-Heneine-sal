@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   theme.css — one shared, sober look for every page.
+   theme.css — the sober look of the BMW / MINI warranty pages.
    Loaded after each page's own <style>. Palette first, then parts.
    Rule: ink for figures, one blue for links/actions, red only for
    money to recover, errors and overdue items, amber for warnings.
@@ -23,8 +23,6 @@
   --cw-notif-blue:var(--th-blue);--cw-notif-amber:#8a6414;--cw-notif-green:#2f6b4f;--cw-notif-purple:#4a5a6e;
   --sh:none;--sh2:0 6px 20px rgba(20,30,45,.10);--shadow:none;--shadow-sm:none;--shadow-md:0 4px 14px rgba(20,30,45,.08);--shadow-lg:0 4px 14px rgba(20,30,45,.08);
 }
-/* the Renault pages use --sun as their brand colour, not as "warning" */
-:root.th-renault{--sun:var(--th-blue);--sun2:#3a68a3;--sun3:var(--th-soft)}
 
 /* ── emoji handling (theme.js) ── */
 .th-hide{display:none!important}
@@ -43,8 +41,6 @@ body{background-image:none!important}
 .hero-cta{background:var(--th-blue)!important;color:#fff!important;box-shadow:none!important}
 .us-badge{background:none!important;color:var(--th-mut)!important;border:1px solid var(--th-line);border-radius:4px!important;font-weight:600!important}
 .ver-chip{background:#fff!important;color:var(--th-mut)!important;border-color:var(--th-line)!important}
-.th-renault .topbar{background:var(--th-ink)!important;box-shadow:none!important}
-.th-renault .t-logo{box-shadow:none!important}
 .topbar{box-shadow:none}
 
 /* ── shapes: small corners, thin lines, no lift ── */
@@ -56,8 +52,7 @@ body{background-image:none!important}
 .fld input,.fld textarea,.finput,.fsel,.filters select,.filters input,.lf input,.input,.select{border-radius:6px!important}
 .btn,.lf-btn,.savebtn,.backlink,.imp-btn,.help-btn,.ver-chip,.btn-primary,.cw-welcome-btn,.hero-cta{font-weight:600!important}
 .savebtn:not(.done),.btn-sky,.btn-mint,.cw-welcome-btn.primary,.cw-n-open,.lf-btn,.dz-pick,.help-fab,.hp-icon{background:var(--th-blue)!important;border-color:var(--th-blue)!important;color:#fff!important;box-shadow:none!important}
-.th-renault .btn-sun{background:var(--th-blue)!important;box-shadow:none!important}
-:root:not(.th-renault) .btn-sun{background:#fff!important;color:var(--th-ink)!important;border-color:#c9d0d9!important}
+.btn-sun{background:#fff!important;color:var(--th-ink)!important;border-color:#c9d0d9!important}
 .chat-launch,.help-fab{box-shadow:0 3px 10px rgba(20,30,45,.2)!important}
 .dz,.dzb,.hp-tip,.hp-feedback-btn,.hp-idea-btn,.bmw-modal-h,.vin-modal-h{background:#fff!important}
 .hp-tip,.hp-feedback-btn,.hp-idea-btn{border-color:var(--th-line)!important;color:var(--th-ink)!important}
@@ -90,7 +85,6 @@ body{background-image:none!important}
 .badge{font-size:11px!important}
 .b-mint,.b-sky,.b-pur,.b-n,.b-bmw,.b-g,.b-b,.b-p,.b-t,.b-gray,.sb-mint,.sb-sky,.sb-pur,.sb-sun,.mod-pill{background:var(--th-soft)!important;color:#45505e!important}
 .b-sun,.b-lem,.b-a,.b-dup,.sb-lem{background:var(--th-amb-s)!important;color:var(--th-amb)!important}
-.th-renault .b-sun{background:var(--th-soft)!important;color:#45505e!important}
 .b-rose,.b-r,.sb-rose{background:var(--th-red-s)!important;color:var(--th-red)!important}
 .al-i,.al-g{background:#fff!important;color:#45505e!important;border-color:var(--th-line)!important}
 .live{background:#fff!important;border-color:var(--th-line)!important;color:var(--th-mut)!important;font-weight:500!important}
