@@ -559,11 +559,13 @@ const S = { inv:[], subs:[], cred:[], resub:{}, me:null, scope:'all', sortState:
 window.S = S
 
 // ── single source of truth for the app version (shown in the header + sidebar) ──
-const APP_VERSION='v5.61'
+const APP_VERSION='v5.62'
 ;(()=>{const vc=document.getElementById('verChip');if(vc){vc.textContent=APP_VERSION;vc.style.cursor='pointer';vc.title='What changed — click for the changelog';vc.addEventListener('click',()=>window.openChangelog&&window.openChangelog())}
   const vf=document.getElementById('verFoot');if(vf)vf.textContent='© IanTradingSAL · '+APP_VERSION})()
 // ── change history (newest first). type: 'fix' | 'feat' ──
 const CHANGELOG=[
+  {v:'v5.62',date:'2026-12-23',items:[
+    {t:'fix',d:'Unpaid (to chase) can no longer exceed the invoice. When the claimed price on the credit note is higher than the whole invoice (e.g. claim 513655 — oil line claimed as 12012 instead of 120.12, showing €11,848.11 unpaid on a €177.06 invoice), it is now ignored and the gap is split by claim status instead. 513655 now shows €13.17 pricing difference and €0.00 unpaid.'}]},
   {v:'v5.61',date:'2026-09-04',items:[
     {t:'feat',d:'Invoiced vs Paid report polish: title now includes the year (e.g. "Invoiced vs Paid 2026") and the "only" wording was dropped; the IanTradingSAL branding was removed from this report\'s footer; a fixed "📄 Save as PDF" button was added (opens the browser print dialog — choose Save as PDF; hidden on the printout); and the Rejected Completely reasons table now shows the invoice (GAR) number next to each claim number.'}]},
   {v:'v5.60',date:'2026-09-04',items:[
@@ -1033,7 +1035,9 @@ function reconcile(){
     // paid more than you claimed. BMW's export often fills it on a single line only (e.g. the
     // sublet), so a fully-credited claim can show Claimed 0.98 vs Paid 747.93. Treat such a
     // claimed total as missing (fall back to the status estimate, do not show it as "Claimed").
-    const hasClaimed=claimedPrice>0.5&&claimedPrice>=accepted2-0.5
+    // Likewise a claimed total ABOVE the invoice is not usable: a typo (SUBL04 keyed 12012 instead
+    // of 120.12) or the same line summed over two credit notes. Unpaid can never exceed the invoice.
+    const hasClaimed=claimedPrice>0.5&&claimedPrice>=accepted2-0.5&&(!inv||claimedPrice<=invoiced+0.5)
     let rejected=0,_basis='status'
     if(answered2&&!manualCredited){
       if(accepted2>0.5&&hasClaimed){rejected=Math.max(claimedPrice-accepted2,0);_basis='claimed'}
@@ -1706,7 +1710,7 @@ const HELP_SECTIONS=[
   {sec:'Gap breakdown',topics:[
     {id:'rejected',icon:'❌',q:'What is "Rejected" (to chase)?',kw:['rejected','rejection','refused','to chase','claimed minus paid','recover'],
       what:'The part of the gap BMW actually cut — money to chase or dispute. When BMW paid something, it is Claimed − Paid (exact where the Claimed Price is on the credit note). When BMW paid €0 (claim fully rejected, e.g. submission time exceeded), the WHOLE invoiced amount is rejected — even if a single line such as a sublet still shows a claimed price.',
-      formula:'Paid €0 (fully rejected) → Rejected = Invoiced − Paid (whole claim)\nPaid > 0 → Rejected = max(Claimed − Paid, 0)',src:['cred','inv'],metric:'rejected_gap'},
+      formula:'Paid €0 (fully rejected) → Rejected = Invoiced − Paid (whole claim)\nPaid > 0 → Rejected = max(Claimed − Paid, 0)\nClaimed above the invoice → ignored (typo), split by claim status',src:['cred','inv'],metric:'rejected_gap'},
     {id:'pricing',icon:'🔧',q:'What is the "Pricing Difference"?',kw:['pricing','price difference','rate','incadea vs bmw','rate card'],
       what:'The part of the gap caused by incadea billing a different rate than BMW pays — not a rejection, just a rate-card difference. Only exists when BMW actually paid something; a fully rejected claim has no pricing difference (it is all Rejected).',
       formula:'Pricing difference = (Invoiced − Paid) − Rejected\n                   = Invoiced − Claimed',src:['inv','cred'],metric:'pricing_gap'},
